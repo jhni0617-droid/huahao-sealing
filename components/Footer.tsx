@@ -30,7 +30,11 @@ export default async function Footer() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <h3 className="font-bold text-lg mb-4">{cfg.name}</h3>
+            <h3 className="font-bold text-lg mb-1">{cfg.name}</h3>
+            {/* 品牌简称 Hhseal：与域名一致，全站每页出现一次，建立「hhseal = 本站」的文本关联 */}
+            <p className="text-accent text-xs font-semibold tracking-[0.18em] uppercase mb-4">
+              Hhseal · hhseal.cn
+            </p>
             <p className="text-gray-400 text-sm leading-relaxed">{cfg.description}</p>
           </div>
 

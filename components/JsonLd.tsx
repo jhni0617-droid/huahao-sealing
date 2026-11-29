@@ -18,7 +18,9 @@ export function OrganizationJsonLd({ locale = "zh" }: { locale?: string }) {
     "@type": "Organization",
     "@id": `${baseUrl}/#organization`,
     name: cfg.fullName,
-    alternateName: cfg.name,
+    // "Hhseal" 是品牌简称（=域名 hhseal.cn）。必须显式列在 alternateName 里，
+    // 否则 Google 搜 "hhseal" 只会模糊匹配到名字接近的同行域名（xhhseals / hxseals 等）。
+    alternateName: [cfg.name, "Hhseal"],
     url: baseUrl,
     logo: `${baseUrl}/images/logo.webp`,
     email: cfg.email,
@@ -50,7 +52,7 @@ export function OrganizationJsonLd({ locale = "zh" }: { locale?: string }) {
     "@type": ["Organization", "LocalBusiness"],
     "@id": `${baseUrl}/#localbusiness`,
     name: cfg.fullName,
-    alternateName: cfg.name,
+    alternateName: [cfg.name, "Hhseal"],
     url: baseUrl,
     logo: `${baseUrl}/images/logo.webp`,
     email: cfg.email,
@@ -99,7 +101,7 @@ export function OrganizationJsonLd({ locale = "zh" }: { locale?: string }) {
     "@id": `${baseUrl}/#website`,
     url: baseUrl,
     name: cfg.name,
-    alternateName: cfg.fullName,
+    alternateName: [cfg.fullName, "Hhseal"],
     description: cfg.description,
     inLanguage: ["en", "zh", "vi", "th", "ru", "ja", "ko"],
     publisher: {

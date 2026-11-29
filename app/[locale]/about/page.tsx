@@ -603,6 +603,16 @@ const faqCategoriesData: Record<string, FaqCategory[]> = {
   ko: koFaqCategoriesData,
 }
 
+const brandAliasNote = {
+  zh: "Hhseal 是华豪密封的英文品牌简称，官网为 hhseal.cn。",
+  en: "Hhseal is the short brand name of Huahao Sealing, official site hhseal.cn.",
+  vi: "Hhseal là tên thương hiệu viết tắt của Huahao Sealing, website hhseal.cn.",
+  th: "Hhseal คือชื่อแบรนด์ย่อของ Huahao Sealing เว็บไซต์ hhseal.cn",
+  ru: "Hhseal — краткое название бренда Huahao Sealing, сайт hhseal.cn.",
+  ja: "Hhseal は華豪密封（Huahao Sealing）のブランド略称です。公式サイトは hhseal.cn。",
+  ko: "Hhseal은 Huahao Sealing의 브랜드 약칭이며 공식 사이트는 hhseal.cn입니다.",
+}
+
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
@@ -634,6 +644,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               <div className="text-xs font-bold uppercase tracking-[0.08em] text-accent">{copy.profileKicker}</div>
               <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">{t("companyTitle")}</h2>
               <div className="industrial-divider" />
+              <p className="mt-3 text-sm font-semibold text-accent">
+                {getLocalized(brandAliasNote, locale)}
+              </p>
               <p className="text-muted mt-4 leading-relaxed">{t("companyPara1")}</p>
               <p className="text-muted mt-4 leading-relaxed">{t("companyPara2")}</p>
               <p className="text-muted mt-4 leading-relaxed">{t("companyPara3")}</p>
