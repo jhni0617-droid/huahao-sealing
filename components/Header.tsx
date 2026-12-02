@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import Icon from "@/components/ui/Icon"
 import { getLocalized } from "@/lib/locale-data"
+import { isPathKept } from "@/lib/seo/consolidation"
 
 /*
  * 导航样式一比一复刻「紧固件」站 Header：
@@ -78,10 +79,14 @@ export default function Header() {
   const isHome = pathname === "/"
   const heroTransparent = isHome && !scrolled
 
-  const heroNav = Object.entries(heroNavLabels).map(([href, labels]) => ({
-    href,
-    label: getLocalized(labels, locale),
-  }))
+  // 导航项按收敛策略过滤：小语种下 /blog、/download 已 301 到英文，
+  // 保留入口只会让用户和爬虫都撞到跳转，直接不显示。
+  const heroNav = Object.entries(heroNavLabels)
+    .filter(([href]) => isPathKept(locale, href === "/" ? "" : href))
+    .map(([href, labels]) => ({
+      href,
+      label: getLocalized(labels, locale),
+    }))
 
   return (
     <header

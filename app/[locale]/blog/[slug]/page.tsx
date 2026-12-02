@@ -5,6 +5,7 @@ import { getLocalized } from "@/lib/locale-data"
 import { blogPosts, getPostBySlug } from "@/lib/blog-data"
 import { getPostImage } from "@/lib/blog-image"
 import { getRelatedProductsForPost } from "@/lib/product-linking"
+import { isBlogSlugKept } from "@/lib/seo/consolidation"
 import { siteConfig } from "@/lib/constants"
 import { ArticleJsonLd, BreadcrumbJsonLd, FaqJsonLd } from "@/components/JsonLd"
 import PageHead from "@/components/ui/PageHead"
@@ -371,12 +372,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     },
   ]
 
-  const currentIdx = blogPosts.findIndex((p) => p.slug === slug)
-  const prevPost = currentIdx > 0 ? blogPosts[currentIdx - 1] : null
-  const nextPost = currentIdx < blogPosts.length - 1 ? blogPosts[currentIdx + 1] : null
+  // 只在本轮保留的文章之间串链：其余 118 篇已被 301 到博客列表页，
+  // 继续互链会制造大量「内链指向重定向页」，抓取预算全浪费在跳转上。
+  const keptPosts = blogPosts.filter((p) => isBlogSlugKept(p.slug))
+  const currentIdx = keptPosts.findIndex((p) => p.slug === slug)
+  const prevPost = currentIdx > 0 ? keptPosts[currentIdx - 1] : null
+  const nextPost =
+    currentIdx >= 0 && currentIdx < keptPosts.length - 1 ? keptPosts[currentIdx + 1] : null
 
   // 相关阅读（SEO/GEO 内链集群）：同标签中日期最接近的 3 篇
-  const relatedPosts = blogPosts
+  const relatedPosts = keptPosts
     .filter((p) => p.slug !== slug && p.tag === post.tag)
     .sort(
       (a, b) =>

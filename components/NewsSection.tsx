@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { Link } from "@/i18n/routing"
 import { getLocalized } from "@/lib/locale-data"
 import { pinnedBlogPosts } from "@/lib/blog-pinned"
+import { isConsolidatedLocale } from "@/lib/seo/consolidation"
 import Reveal from "@/components/ui/Reveal"
 import SectionRail, { HomeSection } from "@/components/home/SectionRail"
 
@@ -19,6 +20,9 @@ const pinnedCovers: Record<string, string> = {
 
 export default async function NewsSection() {
   const locale = await getLocale()
+  // 小语种不保留博客（见 lib/seo/consolidation.ts），整个板块隐藏，
+  // 否则首页 4 张卡片全部指向 301 页。
+  if (isConsolidatedLocale(locale)) return null
   const t = await getTranslations("blog")
   // 取置顶的公司新闻（4 条），数据来自轻量模块 lib/blog-pinned.ts，
   // 而不是 lib/blog-data.ts（会聚合全部 10 个分片、约 1.6MB）

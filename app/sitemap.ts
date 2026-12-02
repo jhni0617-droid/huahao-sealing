@@ -7,6 +7,7 @@ import { materialLandings } from "@/lib/materials-data"
 import { marketLandings } from "@/lib/markets-data"
 import { resourceLandings } from "@/lib/resources-data"
 import { routing } from "@/i18n/routing"
+import { isPathKept } from "@/lib/seo/consolidation"
 
 const baseUrl = "https://hhseal.cn"
 
@@ -198,5 +199,63 @@ export default async function sitemap() {
     }))
   )
 
-  return [...routes, ...productRoutes, ...categoryRoutes, ...blogRoutes, ...industryRoutes, ...comparisonRoutes, ...materialRoutes, ...marketRoutes, ...resourceRoutes]
+  const all = [
+    ...routes,
+    ...productRoutes,
+    ...categoryRoutes,
+    ...blogRoutes,
+    ...industryRoutes,
+    ...comparisonRoutes,
+    ...materialRoutes,
+    ...marketRoutes,
+    ...resourceRoutes,
+  ]
+
+  return consolidate(all)
+}
+
+/**
+ * 按 lib/seo/consolidation.ts 的收敛策略裁剪 sitemap：
+ * 1. 该语种下不保留的 URL 直接去掉（它们会被 301 到别的地址）
+ * 2. 同一路径的 hreflang 只保留仍然存在的语种，避免指向已收敛的 URL
+ */
+function consolidate<T extends { url: string; alternates?: { languages: Record<string, string> } }>(
+  entries: T[]
+): T[] {
+  const groups = new Map<string, T[]>()
+
+  for (const entry of entries) {
+    const match = entry.url.match(/^https:\/\/hhseal\.cn\/([a-z]{2})(\/.*)?$/)
+    if (!match) {
+      groups.set(entry.url, [entry])
+      continue
+    }
+    const [, locale, rest = ""] = match
+    if (!isPathKept(locale, rest)) continue
+    const key = rest || "/"
+    const list = groups.get(key) ?? []
+    list.push(entry)
+    groups.set(key, list)
+  }
+
+  const out: T[] = []
+  for (const [key, list] of groups) {
+    if (!key.startsWith("/")) {
+      out.push(...list)
+      continue
+    }
+    const rest = key === "/" ? "" : key
+    const languages: Record<string, string> = {
+      "x-default": `${baseUrl}/${routing.defaultLocale}${rest}`,
+    }
+    for (const entry of list) {
+      const locale = entry.url.slice(`${baseUrl}/`.length).split("/")[0]
+      languages[locale] = entry.url
+    }
+    for (const entry of list) {
+      out.push({ ...entry, alternates: { languages } })
+    }
+  }
+
+  return out
 }

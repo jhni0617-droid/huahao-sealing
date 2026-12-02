@@ -72,12 +72,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "Professional manufacturer of carbon graphite seal rings, bushings/bearings, and split rings. Serving 1,000+ global customers, exporting to 10+ countries.",
     alternates: {
       canonical: canonicalUrl,
-      languages: Object.fromEntries(
-        locales.map((l) => [
-          l === defaultLocale ? "x-default" : l,
-          `${siteConfig.website}/${l}`,
-        ]),
-      ),
+      // x-default 与 en 两个键必须同时存在：以前用 en 顶替 x-default，
+      // 导致英文首页完全没有 hreflang="en"，Google 无法把英文页归入语言集群。
+      languages: {
+        "x-default": `${siteConfig.website}/${defaultLocale}`,
+        ...Object.fromEntries(locales.map((l) => [l, `${siteConfig.website}/${l}`])),
+      },
     },
     openGraph: {
       title: isZh ? "华豪密封 | 碳石墨密封解决方案" : "Huahao Sealing | Carbon Graphite Sealing Solutions",

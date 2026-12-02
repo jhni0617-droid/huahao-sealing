@@ -2,6 +2,7 @@ import { productsByLocale } from "@/lib/translations-products"
 import { productCategoryLandings } from "@/lib/product-category-data"
 import { siteConfig, enSiteConfig } from "@/lib/constants"
 import { blogPosts } from "@/lib/blog-data"
+import { isBlogSlugKept } from "@/lib/seo/consolidation"
 
 /**
  * llms.txt（GEO）：面向 AI / 生成式引擎的站点摘要与关键链接清单。
@@ -51,7 +52,9 @@ export function GET() {
     "",
     "## Technical Blog Highlights",
     // GEO：AI 爬虫优先引用可直接访问的内容页，这里按日期倒序暴露最新 12 篇
+    // 只列本轮保留的文章，被 301 收敛的 118 篇不能出现在这里（否则 AI 爬虫拿到的是重定向）
     ...[...blogPosts]
+      .filter((p) => isBlogSlugKept(p.slug))
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 12)
       .map((p) => `- [${p.title.en}](${base}/en/blog/${p.slug}) (${p.date}): ${p.excerpt.en}`),
