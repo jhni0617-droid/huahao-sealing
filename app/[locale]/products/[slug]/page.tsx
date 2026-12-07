@@ -12,19 +12,28 @@ import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd"
 import { generateMeta } from "@/lib/utils"
 import { siteConfig } from "@/lib/constants"
 import { getLocalized, getLocalizedProductCategory } from "@/lib/locale-data"
-import { getProductCategoryBySlug, getCategorySlugForProduct } from "@/lib/product-category-data"
+import { getProductCategoryBySlug, getCategorySlugForProduct, productCategoryLandings } from "@/lib/product-category-data"
+import { routing } from "@/i18n/routing"
 import ProductCategoryPage from "./category-page"
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>
 }
 
-// 构建期不预渲染（页面数×7 语言会把部署文件数推到 Vercel 上限），
-// 首次访问时静态渲染并永久缓存；内容改动随 git 部署自动刷新
+// 预渲染全部「产品 + 品类落地页 × 7 语言」，并且不允许动态参数。
+// 以前这里返回 []，导致任意不存在的 slug（比如从 xfastener 链过来的
+// /products/hex-bolts）也走 not-found 边界并返回 HTTP 200 —— 软 404，
+// Googlebot 会把这些计入「已抓取-尚未编入索引」，白白消耗抓取预算。
+// 现在是自托管，不再受 Vercel 文件数限制。
 export async function generateStaticParams() {
-  return []
+  const slugs = [
+    ...products.map((p) => p.slug),
+    ...productCategoryLandings.map((c) => c.slug),
+  ]
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
+export const dynamicParams = false
 export const revalidate = false
 
 export async function generateMetadata({ params }: Props) {
