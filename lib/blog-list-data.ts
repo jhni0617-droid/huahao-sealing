@@ -10,7 +10,7 @@
  * 所以这里只产出**序列化友好**的结构（纯字符串，不含函数、不含其它 6 种语言）。
  */
 import { blogPostsMeta } from "./blog-data"
-import { isBlogSlugKept } from "./seo/consolidation"
+import { isBlogSlugKeptForLocale } from "./seo/consolidation"
 
 /** 列表页每条文章需要的字段（title/excerpt 已解析成当前语言的字符串） */
 export type BlogListItem = {
@@ -64,10 +64,10 @@ export type BlogListData = {
  * 只解析当前语言的 title/excerpt —— 避免把 7 种语言的文案都塞进 RSC 载荷。
  */
 export function getBlogListData(locale: string): BlogListData {
-  // 只列保留的文章：其余 118 篇已被 301 到博客列表页，
+  // 只列当前语言真正保留的文章：其余博客已 301 到英文文章或博客列表页，
   // 继续挂在这里会制造大量指向重定向页的内链，白白浪费抓取预算。
   const items: BlogListItem[] = blogPostsMeta
-    .filter((post) => isBlogSlugKept(post.slug))
+    .filter((post) => isBlogSlugKeptForLocale(locale, post.slug))
     .map((post) => ({
       slug: post.slug,
       tag: post.tag,

@@ -5,7 +5,7 @@ import { getLocalized } from "@/lib/locale-data"
 import { blogPosts, getPostBySlug } from "@/lib/blog-data"
 import { getPostImage } from "@/lib/blog-image"
 import { getRelatedProductsForPost } from "@/lib/product-linking"
-import { isBlogSlugKept } from "@/lib/seo/consolidation"
+import { isBlogSlugKeptForLocale } from "@/lib/seo/consolidation"
 import { siteConfig } from "@/lib/constants"
 import { ArticleJsonLd, BreadcrumbJsonLd, FaqJsonLd } from "@/components/JsonLd"
 import PageHead from "@/components/ui/PageHead"
@@ -372,9 +372,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     },
   ]
 
-  // 只在本轮保留的文章之间串链：其余 118 篇已被 301 到博客列表页，
+  // 只在本语种真正保留的文章之间串链：其余博客已被 301 到英文文章或列表页，
   // 继续互链会制造大量「内链指向重定向页」，抓取预算全浪费在跳转上。
-  const keptPosts = blogPosts.filter((p) => isBlogSlugKept(p.slug))
+  const keptPosts = blogPosts.filter((p) => isBlogSlugKeptForLocale(locale, p.slug))
   const currentIdx = keptPosts.findIndex((p) => p.slug === slug)
   const prevPost = currentIdx > 0 ? keptPosts[currentIdx - 1] : null
   const nextPost =

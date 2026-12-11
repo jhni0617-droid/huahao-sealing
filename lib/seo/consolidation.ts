@@ -7,9 +7,16 @@
  * Google 判定整站价值不足后，只抽样收录 675 个，其余打上「已抓取-尚未编入索引」。
  *
  * 策略：只收敛博客，不收敛真实内容页。
- *   - en / zh：博客从 143 篇 → 29 篇（25 篇高意图 + 4 篇首页置顶新闻）
+ *   - en / zh：博客 143 篇 → 29 篇（25 篇高意图 + 4 篇首页置顶新闻）
  *   - vi / th / ru / ja / ko：不保留博客，博客地址 301 到对应的英文文章
  *   - 产品、应用、材料、市场、对比、资源、工厂、案例等真实内容页 **全部保留**
+ *
+ * 2026-12-11 修正：GSC 近 3 个月报告显示，被 301 掉的博客里有 238 个 URL
+ * 拿过曝光（754 次曝光 / 17 次点击），占整份报告曝光量的 56%。收敛误伤了
+ * 有真实搜索需求的页面，曝光随之断崖。于是加入 lib/seo/blog-restore.ts：
+ *   - en / zh（人工撰写原文）：恢复全部 108 篇有曝光的 slug
+ *   - vi / th / ru / ja / ko（机器翻译稿）：只恢复 GSC 实测有曝光的 slug，
+ *     避免把「已抓取-尚未编入索引」的稀释问题重新引回来
  *
  * 为什么不连小语种的栏目子页一起砍：
  * 产品页/应用页互相之间有大量交叉内链，砍掉会产生成百上千条
@@ -18,6 +25,8 @@
  *
  * 单一事实来源：middleware 跳转、sitemap、hreflang、导航、博客列表都读这里。
  */
+
+import { RESTORE_BY_LOCALE, RESTORE_SLUGS } from "./blog-restore"
 
 /** 不保留博客的语种 */
 export const CONSOLIDATED_LOCALES = ["vi", "th", "ru", "ja", "ko"] as const
@@ -74,8 +83,21 @@ export function stripLocale(pathname: string, locale: string): string {
   return rest === "/" ? "" : rest.replace(/\/$/, "")
 }
 
+/**
+ * 该 slug 是否在原文语种（en / zh）保留。
+ * = 手工白名单 ∪ GSC 实测有曝光的恢复清单。
+ */
 export function isBlogSlugKept(slug: string): boolean {
-  return BLOG_KEEP_SLUGS.has(slug)
+  return BLOG_KEEP_SLUGS.has(slug) || RESTORE_SLUGS.has(slug)
+}
+
+/** 该 slug 在指定语种是否保留（小语种只放行实测有曝光的那些） */
+export function isBlogSlugKeptForLocale(locale: string, slug: string): boolean {
+  if (isConsolidatedLocale(locale)) {
+    const allow = RESTORE_BY_LOCALE[locale]
+    return Boolean(allow && allow.has(slug))
+  }
+  return isBlogSlugKept(slug)
 }
 
 function blogSlugOf(rest: string): string | null {
@@ -83,17 +105,23 @@ function blogSlugOf(rest: string): string | null {
   return rest.slice("/blog/".length).split("/")[0] || null
 }
 
+/** 该语种是否还有恢复的博客（有则保留该语种的博客列表页，避免内链指向 301） */
+export function hasRestoreForLocale(locale: string): boolean {
+  const allow = RESTORE_BY_LOCALE[locale]
+  return Boolean(allow && allow.size > 0)
+}
+
 /**
  * 某语种下的某个路径是否保留。
- * 除博客外全部保留；博客只在小语种里收敛，en/zh 收敛到白名单。
+ * 除博客外全部保留；博客 en/zh 看白名单∪恢复清单，小语种只放行实测有曝光的。
  */
 export function isPathKept(locale: string, restPath: string): boolean {
   const rest = restPath === "/" ? "" : restPath.replace(/\/$/, "")
 
   if (rest === "/blog" || rest.startsWith("/blog/")) {
-    if (isConsolidatedLocale(locale)) return false
     const slug = blogSlugOf(rest)
-    return slug ? isBlogSlugKept(slug) : true
+    if (!slug) return !isConsolidatedLocale(locale) || hasRestoreForLocale(locale)
+    return isBlogSlugKeptForLocale(locale, slug)
   }
 
   return true
