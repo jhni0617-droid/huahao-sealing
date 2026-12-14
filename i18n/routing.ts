@@ -6,6 +6,8 @@ export const routing = defineRouting({
   defaultLocale: "en",
   localePrefix: "always",
   localeDetection: false,
+  // 页面和站点地图已按实际保留的语种生成 hreflang，避免响应头再列出已重定向的版本。
+  alternateLinks: false,
 })
 
 export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)
