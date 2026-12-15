@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  /**
+   * ip2region 在初始化时用 require.resolve("ip2region/package.json") 定位随包发布的 .db 文件，
+   * 被 Next 打包后该调用会失效（ERR_INVALID_ARG_TYPE），地理定位静默回落且每次访问刷 warn。
+   * 列进 serverExternalPackages 让它保持真实 require，才能读到 node_modules 里的路径。
+   */
+  serverExternalPackages: ["ip2region"],
   async redirects() {
     return [
       {
