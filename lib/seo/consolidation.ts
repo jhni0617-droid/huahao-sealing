@@ -27,9 +27,13 @@
  */
 
 import { RESTORE_BY_LOCALE, RESTORE_SLUGS } from "./blog-restore"
+import { isPathIndexable } from "./translation-index"
 
-/** 不保留博客的语种 */
-export const CONSOLIDATED_LOCALES = ["vi", "th", "ru", "ja", "ko"] as const
+/**
+ * 不保留全部博客的机器翻译语种。
+ * 2026-12-17：vi / th 两个语种整体下线（proxy.ts 返回 410），只剩 ru / ja / ko。
+ */
+export const CONSOLIDATED_LOCALES = ["ru", "ja", "ko"] as const
 
 /** 保留博客的语种 */
 export const FULL_LOCALES = ["en", "zh"] as const
@@ -130,7 +134,11 @@ export function isPathKept(locale: string, restPath: string): boolean {
 /** 该路径下仍有内容的语种列表（用于生成 hreflang） */
 export function keptLocalesForPath(restPath: string): string[] {
   const rest = restPath === "/" ? "" : restPath.replace(/\/$/, "")
-  return [...FULL_LOCALES, ...CONSOLIDATED_LOCALES].filter((l) => isPathKept(l, rest))
+  // 机器翻译语种里零曝光（被 noindex）的路径不再进入 hreflang，
+  // 否则 hreflang 会指向不打算收录的页面。
+  return [...FULL_LOCALES, ...CONSOLIDATED_LOCALES].filter(
+    (l) => isPathKept(l, rest) && isPathIndexable(l, rest || "/")
+  )
 }
 
 /**

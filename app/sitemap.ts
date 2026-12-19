@@ -8,11 +8,13 @@ import { marketLandings } from "@/lib/markets-data"
 import { resourceLandings } from "@/lib/resources-data"
 import { routing } from "@/i18n/routing"
 import { isPathKept } from "@/lib/seo/consolidation"
+import { isPathIndexable } from "@/lib/seo/translation-index"
 
 const baseUrl = "https://hhseal.cn"
 
 // 内容页面更新不频繁，使用稳定的最后修改日期（而非每次构建都变的 new Date()）
-const CONTENT_LAST_MODIFIED = "2026-11-01"
+// 2026-12-17：博客恢复 + 下线 vi/th + 零曝光翻译页 noindex，统一刷新 lastmod 让 Google 重抓
+const CONTENT_LAST_MODIFIED = "2026-12-17"
 
 // 站点正式上线日：早于这一天的 lastmod 会让 Google 认为内容是陈年旧货。
 // 有 4 篇文章的 date 被标成 2018/2020/2021/2023，实际都是 2026 年写的，统一钳到上线日。
@@ -232,6 +234,8 @@ function consolidate<T extends { url: string; alternates?: { languages: Record<s
     }
     const [, locale, rest = ""] = match
     if (!isPathKept(locale, rest)) continue
+    // noindex 的零曝光机器翻译页不进 sitemap（矛盾信号）
+    if (!isPathIndexable(locale, rest || "/")) continue
     const key = rest || "/"
     const list = groups.get(key) ?? []
     list.push(entry)

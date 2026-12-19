@@ -90,7 +90,7 @@ export function OrganizationJsonLd({ locale = "zh" }: { locale?: string }) {
       contactType: "sales",
       email: cfg.email,
       telephone: cfg.phone,
-      availableLanguage: ["en", "zh", "vi", "th", "ru", "ja", "ko"],
+      availableLanguage: ["en", "zh", "ru", "ja", "ko"],
     },
   }
 
@@ -103,7 +103,7 @@ export function OrganizationJsonLd({ locale = "zh" }: { locale?: string }) {
     name: cfg.name,
     alternateName: [cfg.fullName, "Hhseal"],
     description: cfg.description,
-    inLanguage: ["en", "zh", "vi", "th", "ru", "ja", "ko"],
+    inLanguage: ["en", "zh", "ru", "ja", "ko"],
     publisher: {
       "@type": "Organization",
       "@id": `${baseUrl}/#organization`,

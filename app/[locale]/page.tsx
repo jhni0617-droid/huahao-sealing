@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { setRequestLocale } from "next-intl/server"
 import { getLocalized } from "@/lib/locale-data"
+import { isPathIndexable } from "@/lib/seo/translation-index"
 import HeroSection from "@/components/HeroSection"
 import ProductCategoryRail from "@/components/home/ProductCategoryRail"
 import ProductRail from "@/components/ProductRail"
@@ -12,7 +13,7 @@ import HomeCTA from "@/components/home/HomeCTA"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
-  return getLocalized({
+  const meta = getLocalized({
     zh: {
       title: "华豪密封 | 高品质碳石墨密封解决方案",
       description: "成立于2006年，专业生产碳石墨密封环、碳石墨轴套/轴承、碳石墨三瓣环，按图纸定制加工，产品出口全球20个国家，应用于泵类、船舶、化工和工业领域。",
@@ -42,6 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description: "펌프, 해양, 화학 및 산업용 카본 그라파이트 씰 링, 부싱/베어링, 분할 링 전문 제조업체.",
     },
   }, locale)
+  return {
+    ...meta,
+    ...(isPathIndexable(locale, "/") ? {} : { robots: { index: false, follow: true } }),
+  }
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

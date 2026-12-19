@@ -7,8 +7,6 @@ import { useEffect, useRef, useState, useTransition } from "react"
 const locales = [
   { code: "zh", label: "中文" },
   { code: "en", label: "English" },
-  { code: "vi", label: "Tiếng Việt" },
-  { code: "th", label: "ไทย" },
   { code: "ru", label: "Русский" },
   { code: "ja", label: "日本語" },
   { code: "ko", label: "한국어" },

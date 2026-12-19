@@ -2,7 +2,8 @@ import { defineRouting } from "next-intl/routing"
 import { createNavigation } from "next-intl/navigation"
 
 export const routing = defineRouting({
-  locales: ["en", "zh", "vi", "th", "ru", "ja", "ko"],
+  // 2026-12-17：vi / th 两个语种整体下线（proxy.ts 对旧地址返回 410）
+  locales: ["en", "zh", "ru", "ja", "ko"],
   defaultLocale: "en",
   localePrefix: "always",
   localeDetection: false,

@@ -65,7 +65,7 @@ export function GET() {
     `- Address: ${cfg.address}`,
     `- Website: ${base}`,
     "",
-    "Languages: en, zh, vi, th, ru, ja, ko (URL pattern: " + base + "/{locale}/...).",
+    "Languages: en, zh, ru, ja, ko (URL pattern: " + base + "/{locale}/...).",
   ]
 
   return new Response(lines.join("\n") + "\n", {

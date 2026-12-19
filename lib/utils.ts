@@ -1,6 +1,7 @@
 import { siteConfig, enSiteConfig } from "./constants"
 import { routing } from "@/i18n/routing"
 import { keptLocalesForPath } from "./seo/consolidation"
+import { isPathIndexable } from "./seo/translation-index"
 
 export function generateMeta({
   title,
@@ -46,9 +47,13 @@ export function generateMeta({
       })()
     : undefined
 
+  // 机器翻译语种（ru/ja/ko）里 GSC 零曝光的页面：noindex，避免薄翻译页继续稀释整站
+  const indexable = !locale || isPathIndexable(locale, path ?? "/")
+
   return {
     title: fullTitle,
     description,
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title: fullTitle,
       description,

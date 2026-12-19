@@ -10,12 +10,24 @@ import {
 
 const intlMiddleware = createIntlMiddleware(routing)
 
+// 已下线的语种（2026-12-17）：整体移除。旧地址返回 410 而不是 301——
+// 零曝光的机器翻译页不值得把权重导到英文站，也不该让 Google 继续抓取。
+const REMOVED_LOCALES = ["vi", "th"] as const
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // ── API 路由统一放行（询盘表单、埋点） ──
   if (pathname.startsWith("/api/")) {
     return NextResponse.next()
+  }
+
+  // ── 已下线语种：返回 410 Gone ──
+  if (REMOVED_LOCALES.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))) {
+    return new NextResponse(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>410 Gone</title></head><body><p>This language version has been permanently removed. Visit <a href="https://hhseal.cn/en">https://hhseal.cn/en</a>.</p></body></html>`,
+      { status: 410, headers: { "content-type": "text/html; charset=utf-8" } }
+    )
   }
 
   // ── 缺少语种前缀的旧地址：用 301 永久重定向到默认语种 ──

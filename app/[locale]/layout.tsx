@@ -32,6 +32,7 @@ import "@fontsource/playfair-display/latin-600.css"
 import "@fontsource/playfair-display/latin-700.css"
 import "@fontsource/playfair-display/latin-500-italic.css"
 import { routing } from "@/i18n/routing"
+import { keptLocalesForPath } from "@/lib/seo/consolidation"
 import LayoutShell from "@/components/LayoutShell"
 import { OrganizationJsonLd } from "@/components/JsonLd"
 import { notFound } from "next/navigation"
@@ -53,7 +54,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const isZh = locale === "zh"
-  const locales = routing.locales
   const defaultLocale = routing.defaultLocale
   // localePrefix: "always" —— 规范 URL 统一带语言前缀（含默认语言 en）：https://hhseal.cn/en
   const canonicalUrl = `${siteConfig.website}/${locale}`
@@ -76,7 +76,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // 导致英文首页完全没有 hreflang="en"，Google 无法把英文页归入语言集群。
       languages: {
         "x-default": `${siteConfig.website}/${defaultLocale}`,
-        ...Object.fromEntries(locales.map((l) => [l, `${siteConfig.website}/${l}`])),
+        ...Object.fromEntries(
+          keptLocalesForPath("").map((l) => [l, `${siteConfig.website}/${l}`])
+        ),
       },
     },
     openGraph: {
@@ -86,7 +88,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Professional manufacturer of carbon graphite seal rings, bushings and bearings, and split rings.",
       type: "website",
       url: canonicalUrl,
-      locale: locale === "zh" ? "zh_CN" : locale === "ja" ? "ja_JP" : locale === "vi" ? "vi_VN" : locale === "th" ? "th_TH" : locale === "ru" ? "ru_RU" : locale === "ko" ? "ko_KR" : "en_US",
+      locale: locale === "zh" ? "zh_CN" : locale === "ja" ? "ja_JP" : locale === "ru" ? "ru_RU" : locale === "ko" ? "ko_KR" : "en_US",
       siteName: "Huahao Sealing",
       images: [{ url: `${siteConfig.website}/images/og-banner.jpg`, width: 1200, height: 630 }],
     },
