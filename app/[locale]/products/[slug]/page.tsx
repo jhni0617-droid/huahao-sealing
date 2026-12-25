@@ -15,6 +15,7 @@ import { getLocalized, getLocalizedProductCategory } from "@/lib/locale-data"
 import { getProductCategoryBySlug, getCategorySlugForProduct, productCategoryLandings } from "@/lib/product-category-data"
 import { routing } from "@/i18n/routing"
 import ProductCategoryPage from "./category-page"
+import { getProductRelatedLinks } from "@/lib/seo/internal-links"
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>
@@ -84,6 +85,23 @@ export default async function ProductDetailPage({ params }: Props) {
   const parentCategorySlug = getCategorySlugForProduct(product)
   const parentCategory = parentCategorySlug ? getProductCategoryBySlug(parentCategorySlug) : undefined
   const parentCategoryName = parentCategory ? getLocalized(parentCategory.name, locale) : ""
+
+  // 站内互链（2026-12-25）：型号页此前没有任何指向同类型号/应用/材料/文章的出口，
+  // 补上后把权重引导到仍在「已抓取-尚未编入索引」的页面
+  const relatedLinks = getProductRelatedLinks(product, locale)
+  const relatedLabels = getLocalized({
+    zh: { heading: "相关产品与技术内容", models: "同类型号", applications: "相关应用领域", materials: "相关材料", articles: "相关技术文章" },
+    en: { heading: "Related Products & Technical Reading", models: "Related Models", applications: "Related Applications", materials: "Related Materials", articles: "Related Technical Articles" },
+    ru: { heading: "Связанные продукты и технические материалы", models: "Похожие модели", applications: "Связанные применения", materials: "Связанные материалы", articles: "Связанные технические статьи" },
+    ja: { heading: "関連製品と技術コンテンツ", models: "関連モデル", applications: "関連用途", materials: "関連材料", articles: "関連技術記事" },
+    ko: { heading: "관련 제품 및 기술 자료", models: "관련 모델", applications: "관련 응용 분야", materials: "관련 재료", articles: "관련 기술 문서" },
+  }, locale)
+  const relatedBlocks = [
+    { title: relatedLabels.models, items: relatedLinks.models },
+    { title: relatedLabels.applications, items: relatedLinks.applications },
+    { title: relatedLabels.materials, items: relatedLinks.materials },
+    { title: relatedLabels.articles, items: relatedLinks.articles },
+  ].filter((b) => b.items.length > 0)
 
   // GEO：答案优先的关键事实摘要（标签多语言），便于 AI 引擎与精选摘要直接引用
   const keyFactLabels = getLocalized({
@@ -342,6 +360,34 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* Related internal links */}
+      {relatedBlocks.length > 0 && (
+        <section className="section-padding bg-gray-50">
+          <div className="container-wide max-w-5xl">
+            <h2 className="text-2xl font-bold text-primary mb-2">{relatedLabels.heading}</h2>
+            <div className="industrial-divider" />
+            <div className="mt-8 space-y-8">
+              {relatedBlocks.map((block) => (
+                <div key={block.title}>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.06em] text-muted mb-3">{block.title}</h3>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {block.items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="card-static bg-white p-4 text-sm font-semibold leading-snug text-primary hover:text-accent transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
       {product.faq.length > 0 && (

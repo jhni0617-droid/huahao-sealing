@@ -38,7 +38,7 @@ interface KeywordEntry {
 }
 
 /** 从 model 字段提取型号核心词："104 Series"→104，"58U系列"→58u，"BIA Series"→bia */
-function modelCores(model: string): string[] {
+export function modelCores(model: string): string[] {
   const s = model.toLowerCase()
   const cores = new Set<string>()
 

@@ -13,8 +13,8 @@ import { isPathIndexable } from "@/lib/seo/translation-index"
 const baseUrl = "https://hhseal.cn"
 
 // 内容页面更新不频繁，使用稳定的最后修改日期（而非每次构建都变的 new Date()）
-// 2026-12-17：博客恢复 + 下线 vi/th + 零曝光翻译页 noindex，统一刷新 lastmod 让 Google 重抓
-const CONTENT_LAST_MODIFIED = "2026-12-17"
+// 2026-12-25：产品/对比/资源页补站内互链，刷新 lastmod 让 Google 重抓
+const CONTENT_LAST_MODIFIED = "2026-12-25"
 
 // 站点正式上线日：早于这一天的 lastmod 会让 Google 认为内容是陈年旧货。
 // 有 4 篇文章的 date 被标成 2018/2020/2021/2023，实际都是 2026 年写的，统一钳到上线日。

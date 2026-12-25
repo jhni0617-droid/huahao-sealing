@@ -10,6 +10,7 @@ import CTASection from "@/components/CTASection"
 import FAQAccordion from "@/components/FAQAccordion"
 import Breadcrumb from "@/components/Breadcrumb"
 import Icon from "@/components/ui/Icon"
+import { getResourceRelatedLinks } from "@/lib/seo/internal-links"
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>
@@ -47,6 +48,21 @@ export default async function ResourceDetailPage({ params }: Props) {
   const title = getLocalized(resource.title, locale)
   const description = getLocalized(resource.description, locale)
   const faqItems = getLocalized(resource.faq, locale) as { q: string; a: string }[]
+
+  // 站内互链（2026-12-25）：资源页原本只有 FAQ 与 CTA，补上产品/材料/文章出口
+  const relatedLinks = getResourceRelatedLinks(resource, locale)
+  const relatedLabels = getLocalized({
+    zh: { heading: "相关产品、材料与技术文章", products: "相关产品", materials: "相关材料", articles: "相关技术文章" },
+    en: { heading: "Related Products, Materials & Technical Reading", products: "Related Products", materials: "Related Materials", articles: "Related Technical Articles" },
+    ru: { heading: "Связанные продукты, материалы и статьи", products: "Связанные продукты", materials: "Связанные материалы", articles: "Связанные технические статьи" },
+    ja: { heading: "関連製品・材料・技術記事", products: "関連製品", materials: "関連材料", articles: "関連技術記事" },
+    ko: { heading: "관련 제품·재료·기술 자료", products: "관련 제품", materials: "관련 재료", articles: "관련 기술 문서" },
+  }, locale)
+  const relatedBlocks = [
+    { title: relatedLabels.products, items: relatedLinks.products },
+    { title: relatedLabels.materials, items: relatedLinks.materials },
+    { title: relatedLabels.articles, items: relatedLinks.articles },
+  ].filter((b) => b.items.length > 0)
 
   // 本地化的 section 标题（zh/en/vi/th 直接数据，ru/ja/ko 回落英文）
   const headings = getLocalized(
@@ -192,6 +208,34 @@ export default async function ResourceDetailPage({ params }: Props) {
                 <FAQAccordion key={i} title={item.q}>
                   <p className="text-sm text-muted leading-relaxed">{item.a}</p>
                 </FAQAccordion>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Related internal links */}
+      {relatedBlocks.length > 0 && (
+        <section className="section-padding bg-white">
+          <div className="container-wide max-w-5xl">
+            <h2 className="text-2xl font-bold text-primary mb-2">{relatedLabels.heading}</h2>
+            <div className="industrial-divider" />
+            <div className="mt-8 space-y-8">
+              {relatedBlocks.map((block) => (
+                <div key={block.title}>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.06em] text-muted mb-3">{block.title}</h3>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {block.items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="card-static bg-gray-50 p-4 text-sm font-semibold leading-snug text-primary hover:text-accent transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
