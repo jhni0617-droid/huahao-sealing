@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "(?:huahaoindustrial\\.com|www\\.hhseal\\.cn)" }],
+        has: [{ type: "host", value: "(?:huahaoindustrial\\.com|www\\.huahaoindustrial\\.com|www\\.hhseal\\.cn)" }],
         destination: "https://hhseal.cn/:path*",
         permanent: true,
         basePath: false,
